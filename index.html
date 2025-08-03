@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบส่งผลงานอินโฟกราฟิก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Anuphan', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1);
+        }
+        
+        .upload-area {
+            border: 2px dashed #93c5fd;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .thumbnail {
+            transition: transform 0.2s ease;
+        }
+        
+        .thumbnail:hover {
+            transform: scale(1.05);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .section-divider {
+            background: linear-gradient(90deg, transparent, #93c5fd, transparent);
+        }
+
+          /* ถ้ายังไม่มีใน global */
+  @media (max-width: 768px) {
+    #imageModal img {
+      width: auto;
+      height: 100%;
+    }
+  }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Top Menu -->
+    <nav class="gradient-bg h-20 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="https://img2.pic.in.th/pic/logoBP-6.png" alt="Logo" class="h-12 w-auto">
+                <h1 class="text-white text-lg font-semibold">Infographic Design Contest 2025</h1>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <button onclick="showSection('submit')" class="text-white hover:text-blue-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10">
+                    <i class="fas fa-upload mr-2"></i>ส่งผลงาน
+                </button>
+                <button onclick="showSection('criteria')" class="text-white hover:text-blue-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10">
+                    <i class="fas fa-trophy mr-2"></i>เกณฑ์การประกวด
+                </button>
+                <button onclick="showSection('gallery')" class="text-white hover:text-blue-200 transition-colors px-3 py-2 rounded-lg hover:bg-white/10">
+                    <i class="fas fa-images mr-2"></i>คลังผลงาน
+                </button>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-white">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden bg-blue-800 hidden">
+            <div class="px-4 py-2 space-y-2">
+                <button onclick="showSection('submit')" class="block w-full text-left text-white hover:text-blue-200 py-2">
+                    <i class="fas fa-upload mr-2"></i>ส่งผลงาน
+                </button>
+                <button onclick="showSection('criteria')" class="block w-full text-left text-white hover:text-blue-200 py-2">
+                    <i class="fas fa-trophy mr-2"></i>เกณฑ์การประกวด
+                </button>
+                <button onclick="showSection('gallery')" class="block w-full text-left text-white hover:text-blue-200 py-2">
+                    <i class="fas fa-images mr-2"></i>คลังผลงาน
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="text-center py-12 bg-white/50">
+        <img src="https://img2.pic.in.th/pic/logoBP-6.png" alt="Logo" class="mx-auto w-32 h-auto mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-blue-900 mb-3">ระบบส่งผลงานอินโฟกราฟิก</h1>
+        <p class="text-blue-700 text-lg">กิจกรรมสัปดาห์วิทยาศาสตร์ ประจำปีการศึกษา 2568</p>
+    </header>
+
+    <!-- Submit Section -->
+    <section id="submitSection" class="container mx-auto px-4 py-12">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl card-shadow p-8 md:p-12">
+                <div class="text-center mb-8">
+                    <i class="fas fa-paper-plane text-5xl text-blue-500 mb-4"></i>
+                    <h2 class="text-3xl font-bold text-blue-900 mb-2">ส่งผลงานของคุณ</h2>
+                    <p class="text-blue-600">กรุณากรอกข้อมูลให้ครบถ้วนและแนบไฟล์ผลงาน</p>
+                </div>
+
+                <form id="submitForm" class="space-y-6">
+                    <!-- Personal Info -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-blue-900 font-semibold mb-2">
+                                <i class="fas fa-user mr-2 text-blue-500"></i>คำนำหน้า
+                            </label>
+                            <select name="prefix" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors">
+                                <option value="">เลือกคำนำหน้า</option>
+                                <option value="เด็กชาย">เด็กชาย</option>
+                                <option value="เด็กหญิง">เด็กหญิง</option>
+                                <option value="นาย">นาย</option>
+                                <option value="นางสาว">นางสาว</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-blue-900 font-semibold mb-2">
+                                <i class="fas fa-signature mr-2 text-blue-500"></i>ชื่อ-นามสกุล
+                            </label>
+                            <input type="text" name="fullname" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors" placeholder="กรอกชื่อ-นามสกุล">
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-blue-900 font-semibold mb-2">
+                                <i class="fas fa-graduation-cap mr-2 text-blue-500"></i>ชั้น
+                            </label>
+                            <select name="grade" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors">
+                                <option value="">เลือกชั้น</option>
+                                <option value="ม.1">ม.1</option>
+                                <option value="ม.2">ม.2</option>
+                                <option value="ม.3">ม.3</option>
+                                <option value="ม.4">ม.4</option>
+                                <option value="ม.5">ม.5</option>
+                                <option value="ม.6">ม.6</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-blue-900 font-semibold mb-2">
+                                <i class="fas fa-door-open mr-2 text-blue-500"></i>ห้อง
+                            </label>
+                            <select name="room" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors">
+                                <option value="">เลือกห้อง</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-blue-900 font-semibold mb-2">
+                                <i class="fas fa-layer-group mr-2 text-blue-500"></i>ระดับชั้น
+                            </label>
+                            <select name="level" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors">
+                                <option value="">เลือกระดับ</option>
+                                <option value="มัธยมศึกษาตอนต้น">มัธยมศึกษาตอนต้น</option>
+                                <option value="มัธยมศึกษาตอนปลาย">มัธยมศึกษาตอนปลาย</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-blue-900 font-semibold mb-2">
+                            <i class="fas fa-phone mr-2 text-blue-500"></i>เบอร์โทรศัพท์
+                        </label>
+                        <input type="tel" name="phone" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors" placeholder="กรอกเบอร์โทรศัพท์">
+                    </div>
+
+                    <!-- File Upload -->
+                    <div>
+                        <label class="block text-blue-900 font-semibold mb-2">
+                            <i class="fas fa-image mr-2 text-blue-500"></i>อัปโหลดไฟล์ภาพผลงาน (JPG, PNG)
+                        </label>
+                        <div class="upload-area rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('imageFile').click()">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-blue-400 mb-4"></i>
+                            <p class="text-blue-600 mb-2">คลิกเพื่อเลือกไฟล์หรือลากไฟล์มาวางที่นี่</p>
+                            <p class="text-sm text-blue-400">รองรับไฟล์ JPG, PNG ขนาดไม่เกิน 10MB</p>
+                            <input type="file" id="imageFile" name="imageFile" accept=".jpg,.jpeg,.png" class="hidden" onchange="handleImageUpload(this)">
+                        </div>
+                        <div id="imagePreview" class="mt-4 hidden">
+                            <img id="previewImg" class="max-w-full h-48 object-cover rounded-xl mx-auto">
+                            <div id="uploadProgress" class="mt-4 hidden">
+                                <div class="bg-blue-100 rounded-full h-3">
+                                    <div id="progressBar" class="progress-bar bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                                </div>
+                                <p id="progressText" class="text-center text-blue-600 mt-2">0%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-blue-900 font-semibold mb-2">
+                            <i class="fas fa-link mr-2 text-blue-500"></i>ลิงก์ต้นฉบับผลงาน
+                        </label>
+                        <input type="url" name="originalLink" class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors" placeholder="https://example.com">
+                    </div>
+
+                    <div>
+                        <label class="block text-blue-900 font-semibold mb-2">
+                            <i class="fas fa-file mr-2 text-blue-500"></i>แนบไฟล์ต้นฉบับ (AI, PSD, PPTX) - ไม่บังคับ
+                        </label>
+                        <input type="file" name="sourceFile" accept=".ai,.psd,.pptx" class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors">
+                    </div>
+
+                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-xl font-semibold text-lg hover:shadow-lg transition-all transform hover:scale-105">
+                        <i class="fas fa-paper-plane mr-2"></i>ส่งผลงาน
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Criteria Section -->
+    <section id="criteriaSection" class="container mx-auto px-4 py-12 hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <i class="fas fa-trophy text-5xl text-yellow-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-blue-900 mb-2">เกณฑ์การประกวด</h2>
+                <p class="text-blue-600">รายละเอียดการประเมินและกติกาการประกวด</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Evaluation Criteria -->
+                <div class="bg-white rounded-3xl card-shadow p-8">
+                    <h3 class="text-2xl font-bold text-blue-900 mb-6 text-center">
+                        <i class="fas fa-star text-yellow-500 mr-2"></i>เกณฑ์การประเมิน (100 คะแนน)
+                    </h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-blue-100 rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-check-circle text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-blue-900 mb-2">1. ความถูกต้องของเนื้อหา (25 คะแนน)</h4>
+                                <p class="text-blue-700">ข้อมูลที่นำเสนอมีความถูกต้อง ครบถ้วน และเป็นปัจจุบัน</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-green-100 rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-palette text-green-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-blue-900 mb-2">2. การออกแบบและความสวยงาม (25 คะแนน)</h4>
+                                <p class="text-blue-700">การจัดวางองค์ประกอบ สีสัน และความสวยงามโดยรวม</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-purple-100 rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-eye text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-blue-900 mb-2">3. ความเข้าใจง่าย (25 คะแนน)</h4>
+                                <p class="text-blue-700">การนำเสนอข้อมูลที่เข้าใจง่าย ชัดเจน และน่าสนใจ</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-orange-100 rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-lightbulb text-orange-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-blue-900 mb-2">4. ความคิดสร้างสรรค์ (25 คะแนน)</h4>
+                                <p class="text-blue-700">ความแปลกใหม่ และการนำเสนอที่มีเอกลักษณ์</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules and Regulations -->
+                <div class="bg-white rounded-3xl card-shadow p-8">
+                    <h3 class="text-2xl font-bold text-blue-900 mb-6 text-center">
+                        <i class="fas fa-clipboard-list text-blue-500 mr-2"></i>กติกาการประกวดและข้อกำหนด
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700">ผลงานต้องเป็นการสร้างสรรค์ของผู้ส่งเองเท่านั้น</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700">ผลงานต้องมีขนาด A4 แนวตั้ง</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700"><strong>หัวข้อ 3R รักษ์โลก</strong></p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700">ขนาดไฟล์ไม่เกิน 10 MB</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700">ส่งผลงานได้ตั้งแต่วันนี้ถึง 18 สิงหาคม 2568</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-circle text-blue-400 text-xs mt-2"></i>
+                            <p class="text-blue-700">ประกาศผลวันที่ 20 สิงหาคม 2568</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallerySection" class="container mx-auto px-4 py-12 hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <i class="fas fa-images text-5xl text-purple-500 mb-4"></i>
+                <h2 class="text-3xl font-bold text-blue-900 mb-2">คลังผลงาน</h2>
+                <p class="text-blue-600">ชมผลงานที่ส่งเข้าประกวดทั้งหมด</p>
+            </div>
+
+            <div class="bg-white rounded-3xl card-shadow p-8">
+                <div class="overflow-x-auto">
+                    <table id="worksTable" class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-blue-100">
+                                <th class="text-left py-4 px-4 text-blue-900 font-semibold">วันที่ส่ง</th>
+                                <th class="text-left py-4 px-4 text-blue-900 font-semibold">ชื่อ-นามสกุล</th>
+                                <th class="text-left py-4 px-4 text-blue-900 font-semibold">ชั้น/ห้อง</th>
+                                <th class="text-left py-4 px-4 text-blue-900 font-semibold">ภาพผลงาน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="worksTableBody">
+                            <!-- Sample data -->
+                            <tr class="border-b border-blue-50 hover:bg-blue-50 transition-colors">
+                                <td class="py-4 px-4 text-blue-700">15/01/2568</td>
+                                <td class="py-4 px-4 text-blue-700">นางสาว สมใจ ใจดี</td>
+                                <td class="py-4 px-4 text-blue-700">ม.4/2</td>
+                                <td class="py-4 px-4">
+                                    <img src="https://via.placeholder.com/80x60/3b82f6/ffffff?text=Work1" 
+                                         alt="ผลงาน" 
+                                         class="thumbnail w-20 h-15 object-cover rounded-lg cursor-pointer"
+                                         onclick="showImageModal(this.src)">
+                                </td>
+                            </tr>
+                            <tr class="border-b border-blue-50 hover:bg-blue-50 transition-colors">
+                                <td class="py-4 px-4 text-blue-700">14/01/2568</td>
+                                <td class="py-4 px-4 text-blue-700">นาย ใจดี มีสุข</td>
+                                <td class="py-4 px-4 text-blue-700">ม.5/1</td>
+                                <td class="py-4 px-4">
+                                    <img src="https://via.placeholder.com/80x60/60a5fa/ffffff?text=Work2" 
+                                         alt="ผลงาน" 
+                                         class="thumbnail w-20 h-15 object-cover rounded-lg cursor-pointer"
+                                         onclick="showImageModal(this.src)">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-center items-center mt-8 space-x-2">
+                    <button onclick="previousPage()" class="px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span id="pageInfo" class="px-4 py-2 text-blue-700">หน้า 1 จาก 1</span>
+                    <button onclick="nextPage()" class="px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Image Modal -->
+<div id="imageModal" class="fixed inset-0 bg-black bg-opacity-85 modal hidden z-50 flex items-center justify-center p-2">
+  <div class="relative w-full h-full max-w-none">
+    <!-- ปุ่มปิด -->
+    <button onclick="closeImageModal()" 
+            class="absolute top-4 right-4 text-white text-3xl bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-75 z-10">
+      <i class="fas fa-times"></i>
+    </button>
+    <!-- ภาพ -->
+    <div class="w-full h-full flex items-center justify-center">
+      <img id="modalImage" src="" alt="ผลงาน" 
+           class="max-w-full max-h-full object-contain rounded-lg shadow-xl">
+    </div>
+  </div>
+</div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg py-8 mt-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center text-white">
+                <p class="mb-2 text-base">
+                    <i class="fas fa-phone mr-2"></i>สนใจสมัครติดต่อ ครูสราวุฒิ สาจิต
+                </p>
+                <p class="text-blue-200 text-sm">© 2025 ระบบส่งผลงานการประกวดอินโฟกราฟิก</p>
+            </div>
+        </div>
+    </footer>
+<script>
+  // === ตัวแปร global ===
+  let currentPage = 1;
+  const itemsPerPage = 10;
+  let allWorks = [];
+  let isSubmitting = false;
+
+  // === Navigation ===
+  function showSection(section) {
+    ['submit', 'criteria', 'gallery'].forEach(s => {
+      document.getElementById(s + 'Section').classList.add('hidden');
+    });
+    document.getElementById(section + 'Section').classList.remove('hidden');
+    document.getElementById('mobileMenu')?.classList.add('hidden');
+    if (section === 'gallery') loadGalleryDataFromSheet();
+  }
+
+  function toggleMobileMenu() {
+    document.getElementById('mobileMenu')?.classList.toggle('hidden');
+  }
+
+  // === Upload preview & validation ===
+  function handleImageUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('กรุณาเลือกไฟล์ภาพ JPG หรือ PNG เท่านั้น');
+      input.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      alert('ขนาดไฟล์ต้องไม่เกิน 10MB');
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const preview = document.getElementById('imagePreview');
+      const img = document.getElementById('previewImg');
+      img.src = e.target.result;
+      preview.classList.remove('hidden');
+      simulateUploadProgress(); // แค่แสดงเอฟเฟกต์
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function simulateUploadProgress() {
+    const progressDiv = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    progressDiv.classList.remove('hidden');
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 15;
+      if (progress > 100) progress = 100;
+      progressBar.style.width = progress + '%';
+      progressText.textContent = Math.round(progress) + '%';
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          progressDiv.classList.add('hidden');
+          showNotification('เตรียมไฟล์เสร็จแล้ว', 'success');
+        }, 300);
+      }
+    }, 150);
+  }
+
+  // === Form validation ===
+  function validateForm() {
+    const requiredFields = ['prefix', 'fullname', 'grade', 'room', 'level', 'phone'];
+    let isValid = true;
+    requiredFields.forEach(field => {
+      const input = document.querySelector(`[name="${field}"]`);
+      if (!input || !input.value.trim()) {
+        input?.classList.add('border-red-500');
+        isValid = false;
+      } else {
+        input?.classList.remove('border-red-500');
+      }
+    });
+    const imageFile = document.getElementById('imageFile');
+    if (!imageFile.files.length) {
+      showNotification('กรุณาอัปโหลดไฟล์ภาพผลงาน', 'error');
+      isValid = false;
+    }
+    if (!isValid) {
+      showNotification('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+    }
+    return isValid;
+  }
+
+  // === Submission ===
+  document.getElementById('submitForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (isSubmitting) return;
+    if (!validateForm()) return;
+
+    isSubmitting = true;
+    disableSubmit(true);
+    showNotification('กำลังส่งข้อมูล...', 'info');
+
+    const form = this;
+    const formData = {
+      prefix: form.prefix.value,
+      fullname: form.fullname.value,
+      grade: form.grade.value,
+      room: form.room.value,
+      level: form.level.value,
+      phone: form.phone.value,
+      originalLink: form.originalLink.value
+    };
+
+    try {
+      // อ่านภาพหลัก
+      const imageBase64 = await fileToDataURI(document.getElementById('imageFile').files[0]);
+
+      // ถ้ามีไฟล์ต้นฉบับ (AI/PSD/PPTX) อ่านด้วย
+      let sourceBase64 = '';
+      let sourceName = '';
+      const sourceInput = form.querySelector('[name="sourceFile"]');
+      if (sourceInput.files.length) {
+        const srcFile = sourceInput.files[0];
+        sourceBase64 = await fileToDataURI(srcFile);
+        sourceName = srcFile.name;
+      }
+
+      // เรียก Apps Script
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            showNotification('ส่งผลงานสำเร็จ! ขอบคุณสำหรับการส่ง', 'success');
+            form.reset();
+            document.getElementById('imagePreview')?.classList.add('hidden');
+          } else {
+            showNotification('ผิดพลาด: ' + (res?.message || 'ไม่ทราบสาเหตุ'), 'error');
+          }
+          isSubmitting = false;
+          disableSubmit(false);
+        })
+        .withFailureHandler(err => {
+          console.error(err);
+          showNotification('เกิดข้อผิดพลาดในการส่งข้อมูล', 'error');
+          isSubmitting = false;
+          disableSubmit(false);
+        })
+        // สมมติฝั่งเซิร์ฟเวอร์มีฟังก์ชันชื่อ saveSubmissionExtended รับทั้งภาพและไฟล์ต้นฉบับ
+        .saveSubmissionExtended(formData, imageBase64, sourceBase64, sourceName);
+    } catch (err) {
+      console.error(err);
+      showNotification('ไม่สามารถอ่านไฟล์ได้', 'error');
+      isSubmitting = false;
+      disableSubmit(false);
+    }
+  });
+
+  function disableSubmit(disable) {
+    const btn = document.querySelector('#submitForm button[type="submit"]');
+    if (disable) {
+      btn.setAttribute('disabled', 'disabled');
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+    } else {
+      btn.removeAttribute('disabled');
+      btn.classList.remove('opacity-60', 'cursor-not-allowed');
+    }
+  }
+
+  function fileToDataURI(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.onerror = e => reject(e);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // === Notification ===
+  function showNotification(message, type = 'info') {
+    const existing = document.querySelector('.custom-notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = `custom-notification fixed top-24 right-4 z-50 px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300`;
+    const colors = {
+      success: 'bg-green-500 text-white',
+      error: 'bg-red-500 text-white',
+      info: 'bg-blue-500 text-white'
+    };
+    notification.classList.add(...colors[type].split(' '));
+    notification.style.opacity = '0';
+    notification.innerHTML = `
+      <div class="flex items-center space-x-2">
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+      </div>
+    `;
+    document.body.appendChild(notification);
+    // entrance
+    requestAnimationFrame(() => {
+      notification.style.opacity = '1';
+    });
+    setTimeout(() => {
+      notification.style.opacity = '0';
+      setTimeout(() => notification.remove(), 400);
+    }, 3000);
+  }
+
+  // === Gallery from Sheet ===
+  function loadGalleryDataFromSheet() {
+    showNotification('กำลังโหลดคลังผลงาน...', 'info');
+    google.script.run
+      .withSuccessHandler(data => {
+        if (Array.isArray(data)) {
+          // คาดว่าฝั่งเซิร์ฟเวอร์คืนอาเรย์ object: { date, fullname, grade, room, imageUrl }
+          allWorks = data.map(item => ({
+            date: item.Timestamp || item.date || '',
+            name: `${item['คำนำหน้า'] || ''} ${item['ชื่อ-นามสกุล'] || item.fullname || ''}`.trim(),
+            class: item.grade ? `${item.grade}/${item.room || ''}` : (item.class || ''),
+            image: item.imageUrl || item['URL ภาพ'] || 'https://via.placeholder.com/300x400?text=No+Image'
+          }));
+          currentPage = 1;
+          displayWorks();
+        } else {
+          showNotification('ข้อมูลคลังผลงานผิดรูปแบบ', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        console.error(err);
+        showNotification('โหลดคลังผลงานล้มเหลว', 'error');
+      })
+      .getSubmissions(); // สมมติฝั่งเซิร์ฟเวอร์มีฟังก์ชัน getSubmissions
+  }
+
+  function displayWorks() {
+    const tbody = document.getElementById('worksTableBody');
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const worksToShow = allWorks.slice(startIndex, endIndex);
+
+    tbody.innerHTML = '';
+    worksToShow.forEach(work => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-blue-50 hover:bg-blue-50 transition-colors';
+      tr.innerHTML = `
+        <td class="py-4 px-4 text-blue-700">${work.date}</td>
+        <td class="py-4 px-4 text-blue-700">${work.name}</td>
+        <td class="py-4 px-4 text-blue-700">${work.class}</td>
+        <td class="py-4 px-4">
+          <img src="${work.image}" alt="ผลงาน" class="thumbnail w-20 h-15 object-cover rounded-lg cursor-pointer" onclick="showImageModal('${work.image}')">
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    updatePagination();
+  }
+
+  function updatePagination() {
+    const totalPages = Math.max(1, Math.ceil(allWorks.length / itemsPerPage));
+    document.getElementById('pageInfo').textContent = `หน้า ${currentPage} จาก ${totalPages}`;
+  }
+
+  function previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      displayWorks();
+    }
+  }
+
+  function nextPage() {
+    const totalPages = Math.ceil(allWorks.length / itemsPerPage);
+    if (currentPage < totalPages) {
+      currentPage++;
+      displayWorks();
+    }
+  }
+
+  // === Modal ===
+  function showImageModal(imageSrc) {
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    modalImage.src = imageSrc;
+    modal.classList.remove('hidden');
+  }
+
+  function closeImageModal() {
+    document.getElementById('imageModal')?.classList.add('hidden');
+  }
+
+  document.getElementById('imageModal')?.addEventListener('click', function (e) {
+    if (e.target === this) closeImageModal();
+  });
+
+  // === Init ===
+  document.addEventListener('DOMContentLoaded', function () {
+    showSection('submit');
+  });
+</script>
+
+
+</body>
+</html>
